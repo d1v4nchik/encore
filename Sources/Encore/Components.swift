@@ -1,3 +1,4 @@
+import CoreAudio
 import SwiftUI
 
 // MARK: - Theme
@@ -540,6 +541,81 @@ struct GlassSegmented<Option: Hashable & Identifiable>: View {
         }
         .padding(4)
         .glassEffect(.regular, in: .capsule)
+    }
+}
+
+// MARK: - Audio device picker
+
+/// "Output: OPPO Enco Buds3 ▾" style row, backed by the Mac's default devices.
+struct AudioDevicePicker: View {
+    let title: String
+    let symbol: String
+    let devices: [AudioDevice]
+    let selected: AudioObjectID
+    let select: (AudioObjectID) -> Void
+    var compact = false
+
+    private var picker: some View {
+        Picker(title, selection: Binding(get: { selected }, set: select)) {
+            ForEach(devices) { device in
+                Label(device.name, systemImage: device.symbol).tag(device.id)
+            }
+        }
+        .labelsHidden()
+    }
+
+    var body: some View {
+        HStack(spacing: 9) {
+            Image(systemName: symbol)
+                .font(.system(size: compact ? 11.5 : 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: compact ? 24 : 28, height: compact ? 24 : 28)
+                .background(Theme.accent.gradient, in: .circle)
+            if !compact {
+                // Labels never shrink; long device names truncate inside the picker instead.
+                Text(title)
+                    .font(.system(size: 13, weight: .medium))
+                    .fixedSize()
+                Spacer(minLength: 12)
+            }
+            if compact {
+                // Full-width pill so both rows line up; the menu still shows a checkmark list.
+                Menu {
+                    picker.pickerStyle(.inline)
+                } label: {
+                    let current = devices.first { $0.id == selected }
+                    HStack(spacing: 6) {
+                        Image(systemName: current?.symbol ?? "speaker.slash")
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(.secondary)
+                        Text(current?.name ?? "None")
+                            .font(.system(size: 12.5, weight: .medium))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
+                    .background(.primary.opacity(0.08), in: .capsule)
+                    .contentShape(.capsule)
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .disabled(devices.isEmpty)
+            } else {
+                picker
+                    .pickerStyle(.menu)
+                    .frame(maxWidth: 240, alignment: .trailing)
+                    .disabled(devices.isEmpty)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 }
 

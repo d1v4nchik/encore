@@ -6,9 +6,16 @@ set -euo pipefail
 ROOT="${0:A:h:h}"
 BUILD="$ROOT/build"
 APP="$BUILD/Encore.app"
-SDK="$(xcrun --show-sdk-path)"
+# The macOS 27 SDK turns SwiftUI's @State into a macro whose compiler plugin ships only with
+# Xcode. With just the Command Line Tools, build against the macOS 26 SDK when it's installed
+# (Encore targets macOS 26+, so nothing is lost). Override with SDK=/path/to/sdk.
+CLT_SDKS="/Library/Developer/CommandLineTools/SDKs"
+if [[ -z "${SDK:-}" && "$(xcode-select -p)" == *CommandLineTools* && -d "$CLT_SDKS/MacOSX26.sdk" ]]; then
+  SDK="$CLT_SDKS/MacOSX26.sdk"
+fi
+SDK="${SDK:-$(xcrun --show-sdk-path)}"
 TARGET="$(uname -m)-apple-macos26.0"
-VERSION="${VERSION:-1.0.1}"
+VERSION="${VERSION:-1.0.2}"
 
 cd "$ROOT"
 mkdir -p "$BUILD"
@@ -16,7 +23,7 @@ mkdir -p "$BUILD"
 echo "▸ Codec self-test"
 swiftc -O -target "$TARGET" -sdk "$SDK" -module-name SelfTest \
   Sources/EncoKit/*.swift Sources/EncoKitSelfTest/main.swift \
-  -framework IOBluetooth -o "$BUILD/selftest"
+  -framework IOBluetooth -framework CoreAudio -o "$BUILD/selftest"
 "$BUILD/selftest" > /dev/null && echo "  all checks passed"
 
 # Universal by default (Apple silicon + Intel). `ARCHS=arm64 ./scripts/build.sh` for a quick local build.
@@ -28,7 +35,7 @@ for arch in $ARCHS; do
   echo "▸ Compiling Encore ($arch)"
   swiftc -O -parse-as-library -target "$arch-apple-macos26.0" -sdk "$SDK" -module-name Encore \
     Sources/EncoKit/*.swift Sources/Encore/*.swift \
-    -framework IOBluetooth -framework ServiceManagement -framework UserNotifications \
+    -framework IOBluetooth -framework CoreAudio -framework ServiceManagement -framework UserNotifications \
     -o "$BUILD/Encore-$arch"
   SLICES+=("$BUILD/Encore-$arch")
 done

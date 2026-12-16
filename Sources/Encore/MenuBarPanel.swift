@@ -37,6 +37,7 @@ struct MenuBarPanel: View {
                     } else {
                         EmptyState()
                     }
+                    AudioCard()
                 }
             }
             .animation(.smooth(duration: 0.35), value: manager.current?.link)
@@ -138,6 +139,22 @@ private struct QuickTiles: View {
                 }
             }
         }
+    }
+}
+
+/// Output / Input switching, like the Sound menu in Control Center.
+private struct AudioCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let audio = model.audio
+        VStack(spacing: 8) {
+            AudioDevicePicker(title: "Output", symbol: "speaker.wave.2.fill", devices: audio.outputs,
+                              selected: audio.defaultOutput, select: { audio.selectOutput($0) }, compact: true)
+            AudioDevicePicker(title: "Input", symbol: "mic.fill", devices: audio.inputs,
+                              selected: audio.defaultInput, select: { audio.selectInput($0) }, compact: true)
+        }
+        .glassCard(padding: 10, radius: 18)
     }
 }
 

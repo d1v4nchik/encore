@@ -43,6 +43,8 @@ Your earbuds need to be paired in **System Settings → Bluetooth** first.
 - **Battery at a glance:** glass tiles for the left bud, right bud and case (last known levels stay visible, dimmed), plus an optional percentage in the menu bar.
 - **Connection pop-up:** a glass card drops in at the top-right when your earbuds connect, like AirPods.
 - **Equalizer:** Original Sound, Bass Boost and Clear Vocals presets (Enco Buds3 family).
+- **Output and input switching:** pick where sound plays and which microphone is used, right from the menu bar.
+- **Keep Mac microphone:** when your earbuds connect, macOS also switches the microphone to them, which drops music to phone-call quality. Encore switches it straight back to your Mac's mic (on by default).
 - **Game Mode:** low-latency mode for games and video.
 - **Dual-device connection:** stay connected to your Mac and phone at the same time.
 - **Touch controls:** remap tap, double-tap, triple-tap and touch-and-hold on each earbud.

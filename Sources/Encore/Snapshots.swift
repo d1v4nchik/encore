@@ -18,6 +18,13 @@ enum Snapshots {
 
     private static var didRun = false
 
+    /// Called 90 s after launch in screenshot mode: no earbuds came up, so just quit.
+    static func quitIfNotStarted() {
+        guard outputDirectory != nil, !didRun else { return }
+        EncoreLog.shared("Snapshots: earbuds didn't connect within 90 s – quitting")
+        NSApp.terminate(nil)
+    }
+
     /// Runs once, then quits Encore so screenshot mode can never linger (it switches the app
     /// between dark and light appearance while it works).
     static func run(model: AppModel) {

@@ -26,6 +26,7 @@ struct SettingsWindow: View {
                         } else {
                             NoDevicesCard()
                         }
+                        AudioSection()
                         AppSection()
                         if let buds = manager.current { AboutSection(buds: buds) }
                     }
@@ -264,6 +265,26 @@ private struct FindSection: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The sound is loud and could hurt your hearing.")
+        }
+    }
+}
+
+private struct AudioSection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var audio = model.audio
+        GlassSection(title: "Audio") {
+            AudioDevicePicker(title: "Output", symbol: "speaker.wave.2.fill", devices: audio.outputs,
+                              selected: audio.defaultOutput, select: { audio.selectOutput($0) })
+            Divider().opacity(0.5)
+            AudioDevicePicker(title: "Input", symbol: "mic.fill", devices: audio.inputs,
+                              selected: audio.defaultInput, select: { audio.selectInput($0) })
+            Divider().opacity(0.5)
+            SettingRow(symbol: "laptopcomputer", color: .orange, title: "Keep Mac Microphone",
+                       subtitle: "When your earbuds connect, macOS also switches the microphone to them, which makes music sound like a phone call. Encore switches it back to your Mac. To use the earbuds' mic for a call, pick it above.") {
+                Toggle("", isOn: $audio.keepMacMicrophone).toggleStyle(.switch).labelsHidden()
+            }
         }
     }
 }

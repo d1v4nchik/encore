@@ -25,6 +25,7 @@ final class AppModel {
     static let shared = AppModel()
 
     let manager = EarbudsManager()
+    let audio = AudioRouter()
     var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     @ObservationIgnored var openSettingsAction: (() -> Void)?
@@ -38,6 +39,12 @@ final class AppModel {
     func start() {
         guard !started else { return }
         started = true
+        if Snapshots.outputDirectory != nil {
+            // Screenshot mode must never linger: quit if the earbuds don't connect in time.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 90) {
+                Snapshots.quitIfNotStarted()
+            }
+        }
         CrashReporter.install(logURL: EncoreLog.shared.fileURL)
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         EncoreLog.shared("Encore \(version) launched")
@@ -46,6 +53,10 @@ final class AppModel {
         manager.onBatteryChange = { [weak self] buds in self?.checkBattery(buds) }
         manager.onDisconnect = { [weak self] buds in self?.lowWarned[buds.id] = nil }
         manager.start()
+        audio.earbuds = { [weak self] in
+            self?.manager.all.map { (address: $0.id, name: $0.name) } ?? []
+        }
+        audio.start()
         if UserDefaults.standard.bool(forKey: PrefKey.lowBatteryAlerts) {
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         }
