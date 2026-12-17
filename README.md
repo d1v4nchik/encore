@@ -7,7 +7,7 @@ Built and tested with the **OPPO Enco Buds3**. Other OPPO, OnePlus and realme ea
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/popover-dark.png">
-    <img src="docs/screenshots/popover-light.png" width="300" alt="Encore's menu bar popover: battery for each earbud and the case, equalizer presets, and Game Mode, Dual Connect, Find Buds and Controls tiles">
+    <img src="docs/screenshots/popover-light.png" width="300" alt="Encore's menu bar popover: battery for each earbud and the case, equalizer presets, Game Mode, Dual Connect, Find Buds and Controls tiles, and output and input pickers">
   </picture>
   &nbsp;
   <picture>
